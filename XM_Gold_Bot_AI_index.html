@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1220">
+<title>XM Gold Bot AI — Prototype</title>
+<style>
+:root{--bg:#080e19;--panel:#111b2b;--panel2:#0d1726;--line:#243248;--text:#edf3fb;--muted:#91a1b8;--green:#28d69a;--red:#ff657a;--gold:#f5c45e;--blue:#6ba7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#1b2c45 0,transparent 35%),var(--bg);color:var(--text);font:14px Inter,system-ui,Segoe UI,Arial,sans-serif}
+.wrap{max-width:1240px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.brand{display:flex;gap:12px;align-items:center}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#f6d27b,#bd8426);display:grid;place-items:center;color:#1b1b1b;font-weight:900;font-size:20px}.brand h1{font-size:18px;margin:0;letter-spacing:.3px}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}.status{border:1px solid #69542a;color:var(--gold);background:#332817;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.card{background:linear-gradient(160deg,#142034,#0e1725);border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}.metric small,.muted{color:var(--muted)}.metric strong{display:block;font-size:25px;margin:9px 0 4px;font-variant-numeric:tabular-nums}.positive{color:var(--green)}.negative{color:var(--red)}.section{margin-top:16px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}.sectionhead h2{font-size:15px;margin:0}.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:5px 8px;border-radius:8px}
+.main{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}.price{display:flex;justify-content:space-between;align-items:end;margin-bottom:12px}.price strong{font-size:28px;font-variant-numeric:tabular-nums}.chart{height:235px;background:linear-gradient(180deg,#0b1727,#0b1421);border:1px solid #203149;border-radius:12px;overflow:hidden}.chart svg{width:100%;height:100%}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}.btn{border:1px solid var(--line);border-radius:10px;padding:12px 13px;background:#18263a;color:var(--text);font-weight:700;cursor:pointer}.btn:hover{filter:brightness(1.15)}.btn.green{background:#103c32;border-color:#1d745c;color:#7cf0c4}.btn.red{background:#401e2a;border-color:#783348;color:#ff9aaa}.btn.gold{background:#493719;border-color:#80602a;color:#ffda86}.btn:disabled{opacity:.45;cursor:not-allowed}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:11px}.field label{font-size:12px;color:var(--muted)}input,select{width:100%;background:#091321;border:1px solid #2a3b54;border-radius:9px;padding:10px;color:var(--text);outline:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.notice{border:1px solid #6b542a;background:#2c2418;color:#f5d99b;border-radius:12px;padding:12px;font-size:12px;line-height:1.5;margin-top:14px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:480px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:12px}th{color:var(--muted);font-weight:600}.empty{text-align:center;color:var(--muted);padding:24px}
+.footer{color:#71829b;font-size:11px;text-align:center;margin:22px 0 4px}
+.switchrow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.switch{appearance:none;width:42px;height:24px;border-radius:99px;background:#35445a;position:relative;cursor:pointer}.switch:checked{background:#168b68}.switch:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:white;transition:.2s}.switch:checked:before{left:21px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c2b40;border:1px solid #3a5272;padding:11px 16px;border-radius:10px;display:none;box-shadow:0 8px 30px #0008;max-width:90%;text-align:center}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.main{grid-template-columns:1fr}.wrap{padding:15px}.top{align-items:flex-start}.metric strong{font-size:22px}}
+@media(max-width:420px){.grid{gap:8px}.card{padding:13px}.metric strong{font-size:19px}.brand h1{font-size:16px}.status{font-size:10px;padding:7px 9px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top">
+  <div class="brand"><div class="logo">X</div><div><h1>XM GOLD BOT AI</h1><p>MT5 • XAUUSD • Demo-first prototype</p></div></div>
+  <div class="status" id="connection">● NOT CONNECTED TO MT5</div>
+ </header>
+ <div class="grid">
+  <div class="card metric"><small>Demo balance</small><strong id="balance">$10,000.00</strong><small>Illustrative only</small></div>
+  <div class="card metric"><small>Equity</small><strong id="equity">$10,000.00</strong><small id="floating">Floating P/L: $0.00</small></div>
+  <div class="card metric"><small>Today's P/L</small><strong id="today" class="positive">$0.00</strong><small>Prototype session</small></div>
+  <div class="card metric"><small>Open positions</small><strong id="positions">0</strong><small>XAUUSD only</small></div>
+ </div>
+ <div class="main section">
+  <section class="card">
+   <div class="sectionhead"><h2>Gold market monitor</h2><span class="tag">SIMULATED FEED</span></div>
+   <div class="price"><div><small class="muted">XAUUSD · Demo illustration</small><br><strong id="price">2,650.00</strong></div><span class="positive" id="change">+0.18%</span></div>
+   <div class="chart">
+    <svg viewBox="0 0 700 235" preserveAspectRatio="none" aria-label="Illustrative gold price chart">
+     <defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#28d69a" stop-opacity=".22"/><stop offset="1" stop-color="#28d69a" stop-opacity="0"/></linearGradient></defs>
+     <g stroke="#24364d" stroke-width="1"><path d="M0 40H700M0 90H700M0 140H700M0 190H700"/></g>
+     <path d="M0 170 L35 158 65 165 95 130 125 143 155 110 185 123 215 92 245 103 275 80 305 97 335 68 365 85 395 59 425 74 455 48 485 65 515 43 545 58 575 35 605 50 635 28 665 42 700 20 L700 235 L0 235Z" fill="url(#fill)"/>
+     <polyline points="0,170 35,158 65,165 95,130 125,143 155,110 185,123 215,92 245,103 275,80 305,97 335,68 365,85 395,59 425,74 455,48 485,65 515,43 545,58 575,35 605,50 635,28 665,42 700,20" fill="none" stroke="#28d69a" stroke-width="3" vector-effect="non-scaling-stroke"/>
+    </svg>
+   </div>
+   <p class="muted" style="font-size:11px;margin:9px 0 0">Illustrative chart only. No live market prices or broker data are connected.</p>
+  </section>
+  <section class="card">
+   <div class="sectionhead"><h2>Bot control center</h2><span class="tag" id="botState">STOPPED</span></div>
+   <div class="field"><label>Trading mode</label><select id="mode"><option value="confirm">Signal + manual approval</option><option value="auto">Fully automatic (demo test only)</option></select></div>
+   <div class="field"><label>Timeframe</label><select id="timeframe"><option>M1</option><option>M5</option><option>M1 + M5 confirmation</option></select></div>
+   <div class="controls">
+    <button class="btn green" id="start">▶ Start bot</button><button class="btn" id="pause">Ⅱ Pause</button>
+    <button class="btn gold" id="signal">Generate test signal</button><button class="btn red" id="close">Close all demo trades</button>
+   </div>
+   <div class="notice">Safety lock: all controls on this page are a front-end simulation. They cannot place, modify, or close XM orders.</div>
+  </section>
+ </div>
+ <div class="main section">
+  <section class="card">
+   <div class="sectionhead"><h2>Strategy & risk settings</h2><span class="tag">EDITABLE</span></div>
+   <div class="row2">
+    <div class="field"><label>Risk per trade (%)</label><input id="risk" type="number" min=".1" max="1" step=".1" value="0.5"></div>
+    <div class="field"><label>Maximum daily loss (%)</label><input id="dailyLoss" type="number" min="0.5" max="3" step=".5" value="2"></div>
+    <div class="field"><label>Max open positions</label><input id="maxTrades" type="number" min="1" max="3" value="1"></div>
+    <div class="field"><label>Reward : Risk target</label><select id="rr"><option>1:1.5</option><option selected>1:2</option><option>1:3</option></select></div>
+   </div>
+   <div class="switchrow"><span>EMA 8 / 50 / 200 trend filter</span><input class="switch" type="checkbox" checked></div>
+   <div class="switchrow"><span>RSI + momentum confirmation</span><input class="switch" type="checkbox" checked></div>
+   <div class="switchrow"><span>BOS / CHoCH structure filter</span><input class="switch" type="checkbox" checked></div>
+   <div class="switchrow"><span>News filter (requires data service)</span><input class="switch" type="checkbox" checked></div>
+   <button class="btn" style="width:100%;margin-top:13px" id="save">Save prototype settings</button>
+  </section>
+  <section class="card">
+   <div class="sectionhead"><h2>Signal desk</h2><span class="tag">DEMO ONLY</span></div>
+   <div id="signalBox" class="empty">No signal yet. Generate a test signal to preview the approval workflow.</div>
+   <div class="controls" style="margin-top:10px">
+    <button class="btn green" id="approve" disabled>Approve test buy</button><button class="btn red" id="reject" disabled>Reject signal</button>
+   </div>
+   <p class="muted" style="font-size:11px;line-height:1.5">Signals are randomly generated examples, not market analysis or trading recommendations.</p>
+  </section>
+ </div>
+ <section class="card section">
+  <div class="sectionhead"><h2>Trade history</h2><span class="tag">LOCAL DEMO SESSION</span></div>
+  <div class="tablewrap"><table><thead><tr><th>TIME</th><th>SYMBOL</th><th>TYPE</th><th>ENTRY</th><th>SL / TP</th><th>STATUS</th></tr></thead><tbody id="history"><tr><td colspan="6" class="empty">No demo trades created.</td></tr></tbody></table></div>
+ </section>
+ <div class="footer">Prototype v0.1 • No XM credentials requested • No broker connection • Trading involves substantial risk.</div>
+</div>
+<div id="toast"></div>
+<script>
+let running=false, paused=false, signal=null, trades=[], balance=10000, price=2650;
+const $=id=>document.getElementById(id);
+function toast(s){let t=$('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+function refresh(){
+ $('botState').textContent=running?(paused?'PAUSED':'RUNNING'):'STOPPED';
+ $('start').textContent=running?'✓ Bot running':'▶ Start bot';
+ $('positions').textContent=trades.filter(t=>t.status==='OPEN').length;
+ $('balance').textContent='$'+balance.toFixed(2);
+ $('equity').textContent='$'+balance.toFixed(2);
+ $('today').textContent='$0.00';
+ $('floating').textContent='Floating P/L: $0.00';
+ $('history').innerHTML=trades.length?trades.map(t=>`<tr><td>${t.time}</td><td>XAUUSD</td><td>${t.type}</td><td>${t.entry.toFixed(2)}</td><td>${t.sl.toFixed(2)} / ${t.tp.toFixed(2)}</td><td>${t.status}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">No demo trades created.</td></tr>';
+}
+$('start').onclick=()=>{running=true;paused=false;refresh();toast('Prototype bot started. No MT5 orders will be sent.')};
+$('pause').onclick=()=>{if(!running){toast('Start the prototype first.');return}paused=!paused;refresh();toast(paused?'Prototype paused.':'Prototype resumed.')};
+$('signal').onclick=()=>{let buy=Math.random()>.5;let entry=price+(Math.random()-.5)*3;signal={type:buy?'BUY':'SELL',entry,sl:entry+(buy?-5:5),tp:entry+(buy?10:-10)};$('signalBox').innerHTML=`<div style="text-align:left"><div style="font-size:12px;color:#91a1b8">TEST SIGNAL · XAUUSD</div><h2 class="${buy?'positive':'negative'}" style="margin:8px 0">${signal.type}</h2><p>Illustrative entry: <b>${entry.toFixed(2)}</b></p><p>Stop loss: <b>${signal.sl.toFixed(2)}</b></p><p>Take profit: <b>${signal.tp.toFixed(2)}</b></p><p class="muted">This is randomly generated and has no predictive value.</p></div>`;$('approve').disabled=false;$('reject').disabled=false;toast('Test signal generated.')};
+$('approve').onclick=()=>{if(!signal)return;if(!running||paused){toast('Start and unpause the prototype before testing approval.');return}let t={...signal,time:new Date().toLocaleTimeString(),status:'OPEN'};trades.unshift(t);signal=null;$('signalBox').textContent='Test signal approved. A simulated position was added to history.';$('approve').disabled=true;$('reject').disabled=true;refresh();toast('Simulated position created — no broker order sent.')};
+$('reject').onclick=()=>{signal=null;$('signalBox').textContent='Signal rejected.';$('approve').disabled=true;$('reject').disabled=true;toast('Signal rejected.')};
+$('close').onclick=()=>{let n=0;trades.forEach(t=>{if(t.status==='OPEN'){t.status='CLOSED';n++}});refresh();toast(n?`Closed ${n} simulated position(s).`:'No open simulated positions.')};
+$('save').onclick=()=>{let r=+$('risk').value,d=+$('dailyLoss').value,m=+$('maxTrades').value;if(r<.1||r>1||d<.5||d>3||m<1||m>3){toast('Keep risk within 0.1–1%, daily loss 0.5–3%, and max positions 1–3.');return}toast('Settings saved for this prototype session.')};
+refresh();
+</script>
+</body></html>
